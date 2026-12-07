@@ -22,6 +22,7 @@ class TaskAdapter(
         items = newItems
         notifyDataSetChanged()
     }
+    fun getTask(position: Int): Task = items[position]
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
         val view = LayoutInflater.from(parent.context)

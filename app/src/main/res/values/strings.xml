@@ -6,4 +6,17 @@
     <string name="status_done">Выполнено</string>
     <string name="status_pending">Не выполнено</string>
     <string name="empty_list">Задач пока нет</string>
+    <string name="screen_new_task">Новая задача</string>
+    <string name="screen_edit_task">Редактирование задачи</string>
+    <string name="hint_title">Название</string>
+    <string name="hint_description">Описание</string>
+    <string name="hint_date">Дата</string>
+    <string name="hint_time">Время (необязательно)</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="error_title_empty">Введите название задачи</string>
+    <string name="error_date_empty">Выберите дату</string>
+    <string name="dialog_delete_title">Удалить задачу?</string>
+    <string name="dialog_delete_message">Задача «%1$s» будет удалена навсегда</string>
+    <string name="dialog_yes">Удалить</string>
+    <string name="dialog_cancel">Отмена</string>
 </resources>
