@@ -22,6 +22,7 @@ class TaskAdapter(
         items = newItems
         notifyDataSetChanged()
     }
+
     fun getTask(position: Int): Task = items[position]
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
@@ -33,7 +34,11 @@ class TaskAdapter(
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
         val task = items[position]
         holder.tvTitle.text = task.title
-        holder.tvDate.text = task.date
+
+        // Дата в базе "2026-12-13", а на карточке показываем "13.12.2026"
+        val dateText = DateTools.toScreen(task.date)
+        holder.tvDate.text = if (task.time.isEmpty()) dateText else "$dateText  ${task.time}"
+
         holder.tvStatus.setText(if (task.isDone) R.string.status_done else R.string.status_pending)
         holder.itemView.setOnClickListener { onTaskClick(task) }
     }

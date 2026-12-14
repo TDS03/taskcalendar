@@ -3,44 +3,121 @@ package ru.kgu.taskcalendar
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.TextStyle
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
     private val taskViewModel: TaskViewModel by viewModels()
+
     private lateinit var taskAdapter: TaskAdapter
+    private lateinit var calendarAdapter: CalendarAdapter
+    private lateinit var monthTitle: TextView
+    private lateinit var dayLabel: TextView
+
+
+    private var monthNow: YearMonth = YearMonth.now()
+    private var dayNow: LocalDate = LocalDate.now()
+    private var daysWithTasks: Set<String> = emptySet()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val recycler = findViewById<RecyclerView>(R.id.rvTasks)
+        monthTitle = findViewById(R.id.tvMonthTitle)
+        dayLabel = findViewById(R.id.tvSelectedDay)
+        val prevButton = findViewById<Button>(R.id.btnPrevMonth)
+        val nextButton = findViewById<Button>(R.id.btnNextMonth)
+        val calendarGrid = findViewById<RecyclerView>(R.id.rvCalendar)
+        val taskList = findViewById<RecyclerView>(R.id.rvTasks)
         val emptyText = findViewById<TextView>(R.id.tvEmpty)
         val addButton = findViewById<FloatingActionButton>(R.id.fabAdd)
 
-        taskAdapter = TaskAdapter { task -> openEditor(task) }
-        recycler.layoutManager = LinearLayoutManager(this)
-        recycler.adapter = taskAdapter
-        attachSwipeToDelete(recycler)
 
-        taskViewModel.tasks.observe(this) { list ->
+        calendarAdapter = CalendarAdapter { day -> taskViewModel.chooseDay(day) }
+        calendarGrid.layoutManager = GridLayoutManager(this, 7)
+        calendarGrid.adapter = calendarAdapter
+        calendarGrid.isNestedScrollingEnabled = false
+
+        taskAdapter = TaskAdapter { task -> openEditor(task) }
+        taskList.layoutManager = LinearLayoutManager(this)
+        taskList.adapter = taskAdapter
+        attachSwipeToDelete(taskList)
+
+        prevButton.setOnClickListener { taskViewModel.moveMonth(-1) }
+        nextButton.setOnClickListener { taskViewModel.moveMonth(1) }
+
+        taskViewModel.monthOnScreen.observe(this) { text ->
+            monthNow = YearMonth.parse(text)
+            redrawCalendar()
+        }
+
+        taskViewModel.selectedDay.observe(this) { text ->
+            dayNow = LocalDate.parse(text)
+            dayLabel.text = getString(R.string.tasks_for_day, DateTools.toScreen(text))
+            redrawCalendar()
+        }
+
+        taskViewModel.busyDays.observe(this) { list ->
+            daysWithTasks = list.toSet()
+            redrawCalendar()
+        }
+
+        taskViewModel.dayTasks.observe(this) { list ->
             taskAdapter.updateList(list)
             emptyText.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         }
 
         addButton.setOnClickListener {
-            startActivity(Intent(this, AddTaskActivity::class.java))
+            // Новая задача сразу получает выбранный в календаре день
+            val intent = Intent(this, AddTaskActivity::class.java)
+            intent.putExtra("preset_date", dayNow.toString())
+            startActivity(intent)
         }
     }
 
-    // Открываем форму в режиме редактирования
+    private fun redrawCalendar() {
+        val monthName = monthNow.month
+            .getDisplayName(TextStyle.FULL_STANDALONE, Locale.forLanguageTag("ru"))
+            .replaceFirstChar { it.uppercase() }
+        monthTitle.text = "$monthName ${monthNow.year}"
+
+        val cells = mutableListOf<DayCell>()
+
+
+        val emptyBefore = monthNow.atDay(1).dayOfWeek.value - 1
+        repeat(emptyBefore) {
+            cells.add(DayCell(null, false, false, false))
+        }
+
+        val today = LocalDate.now()
+        for (number in 1..monthNow.lengthOfMonth()) {
+            val date = monthNow.atDay(number)
+            cells.add(
+                DayCell(
+                    date = date,
+                    hasTasks = daysWithTasks.contains(date.toString()),
+                    isSelected = date == dayNow,
+                    isToday = date == today
+                )
+            )
+        }
+
+        calendarAdapter.setCells(cells)
+    }
+
     private fun openEditor(task: Task) {
         val intent = Intent(this, AddTaskActivity::class.java)
         intent.putExtra("task_id", task.id)
@@ -52,11 +129,9 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    // Свайп карточки влево или вправо
     private fun attachSwipeToDelete(recycler: RecyclerView) {
         val callback = object : ItemTouchHelper.SimpleCallback(
-            0,
-            ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
+            0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
         ) {
             override fun onMove(
                 recyclerView: RecyclerView,
@@ -73,20 +148,13 @@ class MainActivity : AppCompatActivity() {
         ItemTouchHelper(callback).attachToRecyclerView(recycler)
     }
 
-    // Диалог подтверждения
     private fun askToDelete(task: Task, position: Int) {
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_delete_title)
             .setMessage(getString(R.string.dialog_delete_message, task.title))
-            .setPositiveButton(R.string.dialog_yes) { _, _ ->
-                taskViewModel.deleteTask(task)
-            }
-            .setNegativeButton(R.string.dialog_cancel) { _, _ ->
-                taskAdapter.notifyItemChanged(position)
-            }
-            .setOnCancelListener {
-                taskAdapter.notifyItemChanged(position)
-            }
+            .setPositiveButton(R.string.dialog_yes) { _, _ -> taskViewModel.deleteTask(task) }
+            .setNegativeButton(R.string.dialog_cancel) { _, _ -> taskAdapter.notifyItemChanged(position) }
+            .setOnCancelListener { taskAdapter.notifyItemChanged(position) }
             .show()
     }
 }

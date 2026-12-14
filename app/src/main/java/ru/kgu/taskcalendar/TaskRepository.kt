@@ -6,15 +6,13 @@ class TaskRepository(private val storage: TaskStorage) {
 
     val tasksLive: LiveData<List<Task>> = storage.getTasksLive()
 
-    suspend fun saveTask(task: Task) {
-        storage.addTask(task)
-    }
+    fun tasksOfDay(day: String): LiveData<List<Task>> = storage.getTasksByDayLive(day)
 
-    suspend fun changeTask(task: Task) {
-        storage.editTask(task)
-    }
+    fun busyDaysOfMonth(month: String): LiveData<List<String>> = storage.getBusyDaysLive(month)
 
-    suspend fun deleteTask(task: Task) {
-        storage.removeTask(task)
-    }
+    suspend fun saveTask(task: Task) { storage.addTask(task) }
+
+    suspend fun changeTask(task: Task) { storage.editTask(task) }
+
+    suspend fun deleteTask(task: Task) { storage.removeTask(task) }
 }

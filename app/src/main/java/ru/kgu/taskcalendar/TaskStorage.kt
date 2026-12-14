@@ -1,11 +1,11 @@
 package ru.kgu.taskcalendar
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import androidx.lifecycle.LiveData
 
 @Dao
 interface TaskStorage {
@@ -27,4 +27,12 @@ interface TaskStorage {
 
     @Query("SELECT * FROM tasks_table ORDER BY date ASC")
     fun getTasksLive(): LiveData<List<Task>>
+
+    // Задачи одного дня ("2026-12-13"), по времени
+    @Query("SELECT * FROM tasks_table WHERE date = :day ORDER BY time ASC")
+    fun getTasksByDayLive(day: String): LiveData<List<Task>>
+
+
+    @Query("SELECT DISTINCT date FROM tasks_table WHERE date LIKE :month || '-%'")
+    fun getBusyDaysLive(month: String): LiveData<List<String>>
 }

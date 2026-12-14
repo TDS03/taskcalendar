@@ -19,4 +19,15 @@
     <string name="dialog_delete_message">Задача «%1$s» будет удалена навсегда</string>
     <string name="dialog_yes">Удалить</string>
     <string name="dialog_cancel">Отмена</string>
+    <string name="btn_prev_month">‹</string>
+    <string name="btn_next_month">›</string>
+    <string name="wd_mon">Пн</string>
+    <string name="wd_tue">Вт</string>
+    <string name="wd_wed">Ср</string>
+    <string name="wd_thu">Чт</string>
+    <string name="wd_fri">Пт</string>
+    <string name="wd_sat">Сб</string>
+    <string name="wd_sun">Вс</string>
+    <string name="tasks_for_day">Задачи на %1$s</string>
+    <string name="empty_day">На этот день задач нет</string>
 </resources>
