@@ -30,4 +30,7 @@
     <string name="wd_sun">Вс</string>
     <string name="tasks_for_day">Задачи на %1$s</string>
     <string name="empty_day">На этот день задач нет</string>
+    <string name="channel_name">Напоминания о задачах</string>
+    <string name="channel_description">Уведомление приходит, когда наступает время задачи</string>
+    <string name="reminder_text">Время задачи: %1$s</string>
 </resources>

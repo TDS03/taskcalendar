@@ -11,7 +11,7 @@ import androidx.room.Update
 interface TaskStorage {
 
     @Insert
-    suspend fun addTask(task: Task)
+    suspend fun addTask(task: Task): Long
 
     @Update
     suspend fun editTask(task: Task)
@@ -28,7 +28,7 @@ interface TaskStorage {
     @Query("SELECT * FROM tasks_table ORDER BY date ASC")
     fun getTasksLive(): LiveData<List<Task>>
 
-    // Задачи одного дня ("2026-12-13"), по времени
+
     @Query("SELECT * FROM tasks_table WHERE date = :day ORDER BY time ASC")
     fun getTasksByDayLive(day: String): LiveData<List<Task>>
 

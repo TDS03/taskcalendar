@@ -1,13 +1,18 @@
 package ru.kgu.taskcalendar
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -27,10 +32,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var monthTitle: TextView
     private lateinit var dayLabel: TextView
 
-
     private var monthNow: YearMonth = YearMonth.now()
     private var dayNow: LocalDate = LocalDate.now()
     private var daysWithTasks: Set<String> = emptySet()
+
+    // Системное окно "Разрешить уведомления?"
+    private val askNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         calendarGrid.layoutManager = GridLayoutManager(this, 7)
         calendarGrid.adapter = calendarAdapter
         calendarGrid.isNestedScrollingEnabled = false
+
 
         taskAdapter = TaskAdapter { task -> openEditor(task) }
         taskList.layoutManager = LinearLayoutManager(this)
@@ -81,12 +90,28 @@ class MainActivity : AppCompatActivity() {
         }
 
         addButton.setOnClickListener {
-            // Новая задача сразу получает выбранный в календаре день
+
             val intent = Intent(this, AddTaskActivity::class.java)
             intent.putExtra("preset_date", dayNow.toString())
             startActivity(intent)
         }
+
+        askNotificationsIfNeeded()
     }
+
+
+    private fun askNotificationsIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return // до Android 13 не нужно
+
+        val alreadyGranted = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (!alreadyGranted) {
+            askNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
 
     private fun redrawCalendar() {
         val monthName = monthNow.month

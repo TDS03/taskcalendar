@@ -10,7 +10,8 @@ class TaskRepository(private val storage: TaskStorage) {
 
     fun busyDaysOfMonth(month: String): LiveData<List<String>> = storage.getBusyDaysLive(month)
 
-    suspend fun saveTask(task: Task) { storage.addTask(task) }
+
+    suspend fun saveTask(task: Task): Long = storage.addTask(task)
 
     suspend fun changeTask(task: Task) { storage.editTask(task) }
 
