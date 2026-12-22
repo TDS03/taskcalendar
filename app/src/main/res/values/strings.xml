@@ -33,4 +33,16 @@
     <string name="channel_name">Напоминания о задачах</string>
     <string name="channel_description">Уведомление приходит, когда наступает время задачи</string>
     <string name="reminder_text">Время задачи: %1$s</string>
+    <string name="settings_title">Настройки</string>
+    <string name="setting_dark_theme">Тёмная тема</string>
+    <string name="dialog_close">Закрыть</string>
+    <string name="search_hint">Поиск по названию</string>
+    <string name="sort_title">Сортировка</string>
+    <string name="sort_by_date">По дате и времени</string>
+    <string name="sort_by_title">По алфавиту</string>
+    <string name="sort_undone_first">Сначала невыполненные</string>
+    <string name="search_results_label">Результаты поиска: «%1$s»</string>
+    <string name="empty_search">Ничего не найдено</string>
+    <string name="cd_settings">Настройки</string>
+    <string name="cd_sort">Сортировка</string>
 </resources>

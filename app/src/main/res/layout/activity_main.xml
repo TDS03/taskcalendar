@@ -8,6 +8,45 @@
     android:fitsSystemWindows="true"
     tools:context=".MainActivity">
 
+    <!-- Поиск, сортировка, настройки -->
+    <LinearLayout
+        android:id="@+id/toolbarRow"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <androidx.appcompat.widget.SearchView
+            android:id="@+id/searchTasks"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:iconifiedByDefault="false"
+            app:queryHint="@string/search_hint" />
+
+        <ImageButton
+            android:id="@+id/btnSort"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_sort"
+            android:src="@android:drawable/ic_menu_sort_by_size"
+            android:tint="?android:attr/textColorPrimary" />
+
+        <ImageButton
+            android:id="@+id/btnSettings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_settings"
+            android:src="@android:drawable/ic_menu_preferences"
+            android:tint="?android:attr/textColorPrimary" />
+    </LinearLayout>
+
     <!-- Строка с названием месяца и стрелками -->
     <LinearLayout
         android:id="@+id/monthHeader"
@@ -16,7 +55,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarRow"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -125,7 +164,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Надпись "Задачи на 13.12.2026" -->
+    <!-- Надпись "Задачи на 13.12.2026" или "Результаты поиска" -->
     <TextView
         android:id="@+id/tvSelectedDay"
         android:layout_width="0dp"
@@ -137,7 +176,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Список задач выбранного дня -->
+    <!-- Список задач -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvTasks"
         android:layout_width="0dp"
@@ -149,6 +188,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Надпись, когда задач нет (текст подставляет код) -->
     <TextView
         android:id="@+id/tvEmpty"
         android:layout_width="wrap_content"
